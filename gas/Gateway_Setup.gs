@@ -35,7 +35,8 @@ function RUN_ME_ONCE() {
 
 // ── ONE-TIME FIX ────────────────────────────────────────────────────────────
 // Run if login is broken after registry edit. Detects missing email column,
-// inserts it, assigns real/placeholder emails, fixes duplicate SPR admin row.
+// inserts it empty and lists the rows that need an email. Type the emails into the
+// sheet itself: this repo is public, so no staff email belongs in this file.
 function FIX_REGISTRY() {
   const ssId = PropertiesService.getScriptProperties().getProperty('GATEWAY_SS_ID');
   if (!ssId) { Logger.log('❌ GATEWAY_SS_ID not set in Script Properties'); return; }
@@ -59,57 +60,17 @@ function FIX_REGISTRY() {
   //                           E=hospitalName, F=apiUrl, G=active
   const data = sheet.getDataRange().getValues();
 
-  let kcmhAdminCount = 0;
-  let sprAdminCount  = 0;
-
+  let missing = 0;
   for (let i = 1; i < data.length; i++) {
     const role     = String(data[i][2]).trim();
     const hospital = String(data[i][3]).trim();
     if (!role && !hospital) continue; // skip blank rows
-
-    const row = i + 1; // 1-indexed sheet row
-
-    if (hospital === 'KCMH') {
-      if (role === 'admin') {
-        kcmhAdminCount++;
-        sheet.getRange(row, 1).setValue(
-          kcmhAdminCount === 1 ? 'praew.tvl@gmail.com' : 'peeraporn.po@chula.ac.th'
-        );
-      } else if (role === 'doctor') {
-        sheet.getRange(row, 1).setValue('doctor@kcmh.or.th');
-      } else if (role === 'nurse') {
-        sheet.getRange(row, 1).setValue('nurse@kcmh.or.th');
-      }
-
-    } else if (hospital === 'SPR') {
-      if (role === 'admin') {
-        sprAdminCount++;
-        if (sprAdminCount === 1) {
-          sheet.getRange(row, 1).setValue('nutnicha.tappituk@gmail.com');
-        } else {
-          // Duplicate SPR admin — repurpose as peeraporn's KCMH admin row
-          sheet.getRange(row, 1).setValue('peeraporn.po@chula.ac.th');
-          sheet.getRange(row, 2).setValue('ผู้ดูแลระบบ KCMH');    // B = name
-          sheet.getRange(row, 4).setValue('KCMH');                  // D = hospitalCode
-          sheet.getRange(row, 5).setValue('โรงพยาบาลจุฬาลงกรณ์'); // E = hospitalName
-          sheet.getRange(row, 6).setValue(KCMH_API);               // F = apiUrl
-          Logger.log('  ↳ Row ' + row + ': repurposed duplicate SPR admin → peeraporn KCMH admin');
-        }
-      } else if (role === 'nurse') {
-        sheet.getRange(row, 1).setValue('nurse@spr.go.th');
-      }
-    }
+    missing++;
+    Logger.log('  Row ' + (i + 1) + ': ' + hospital + ' ' + role + ' — email needed');
   }
 
-  sheet.autoResizeColumns(1, 1);
-  Logger.log('✅ Done. Registry now has:');
-  Logger.log('   praew.tvl@gmail.com        — KCMH admin');
-  Logger.log('   peeraporn.po@chula.ac.th   — KCMH admin');
-  Logger.log('   doctor@kcmh.or.th          — KCMH doctor  (placeholder — replace)');
-  Logger.log('   nurse@kcmh.or.th           — KCMH nurse   (placeholder — replace)');
-  Logger.log('   nutnicha.tappituk@gmail.com — SPR admin');
-  Logger.log('   nurse@spr.go.th            — SPR nurse    (placeholder — replace)');
-  Logger.log('⚠️  Try logging in now. If still failing, check GATEWAY_SS_ID and redeploy Gateway.gs.');
+  Logger.log('✅ Email column added. Type the staff email into column A of ' + missing + ' row(s).');
+  Logger.log('⚠️  Then try logging in. If still failing, check GATEWAY_SS_ID and redeploy Gateway.gs.');
 }
 
 // ── Audit all registry rows — print email, hospitalCode, apiUrl tail, active ──
@@ -200,7 +161,7 @@ function ADD_HOSPITAL_STAFF() {
 }
 
 // ── Set or reset a non-Gmail staff password ─────────────────────────────────
-// Run from Apps Script editor: setInitialPassword("resident@redcross.or.th", "TempPass1")
+// Run from Apps Script editor: setInitialPassword("staff@example.com", "TempPass1")
 // The staff row must already exist in the registry sheet.
 function setInitialPassword(email, password) {
   if (!email || !password) { Logger.log('❌ Usage: setInitialPassword("email", "password")'); return; }

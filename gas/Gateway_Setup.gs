@@ -92,7 +92,10 @@ function AUDIT_REGISTRY() {
     const apiUrl   = String(r[col('apiurl')]       || '').trim();
     const active   = r[col('active')];
     const hasHash  = !!String(r[col('password_hash')] || '').trim();
-    if (!email) continue;
+    if (!email) {
+      if (hosp) Logger.log(`  Row ${i+1}: ❌ email MISSING | ${hosp}`);
+      continue;
+    }
     const apiTail  = apiUrl ? ('…' + apiUrl.slice(-30)) : '❌ MISSING';
     const hospMark = hosp   ? hosp : '❌ MISSING';
     const actMark  = (active === true || String(active).trim().toUpperCase() === 'TRUE') ? 'active' : '⚠ inactive';

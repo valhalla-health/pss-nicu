@@ -137,6 +137,8 @@ function doPost(e) {
     // Path B: email + password ─────────────────────────────────────────────────
     if (body.email && body.password) {
       const emailLow = String(body.email).trim().toLowerCase();
+      // A registry row can have no email yet; spaces must not match it.
+      if (!emailLow) return out({ status: 'bad_request' });
       for (const r of rows) {
         if (String(r['email'] || '').trim().toLowerCase() !== emailLow) continue;
         const active = r['active'];

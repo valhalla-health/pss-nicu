@@ -14,7 +14,8 @@ Where they describe `deploy.ps1` as the way to release, this file wins.
   in code, comments or commit messages.
 - **`window.PSS_DEV_MODE` and `PSS_DEV_AUTO_LOGIN` never reach a commit.** They skip sign-in and are for local use only.
 - **Questions, scoring, severity thresholds, alert rules and recommendations** change only with Pp's yes, wherever
-  they live: `data.jsx`, `PSS_TWEAK_DEFAULTS` in `index.html`, the totals in `screens.jsx`, the alerts in `app.jsx`.
+  they live: `data.jsx`, `PSS_TWEAK_DEFAULTS` in `index.html`, the totals in `screens.jsx`, the alerts in
+  `app.jsx` and `screens.jsx`.
 - **The hospital backends are not in this repo.** `gas/` holds the sign-in gateway only. Apps Script deploys
   separately, when Pp says.
 - **Never sign in to test.** The committed `index.html` points at the live gateway. Use dev mode (check 2 below).
@@ -39,6 +40,6 @@ renamed function can break a later file with no error until the page opens.
    `node_modules/` is not gitignored here: delete it before committing.
 2. In your local `index.html` set `window.PSS_DEV_MODE = true` and `window.PSS_DEV_AUTO_LOGIN = 'KCMH'`, before the
    app scripts load. This opens the app on sample families and skips the Apps Script calls. Serve the folder
-   (`python -m http.server 8000 --bind 127.0.0.1`) and open the changed screen: no console errors. Then take both
+   (`python -m http.server 8000 --bind 127.0.0.1`) and open the changed screen in a new private window: no console errors. Then take both
    lines out and confirm `git diff index.html` shows neither.
 3. Go through the rounds of `SECURITY_CHECKLIST.md` that the change touches.

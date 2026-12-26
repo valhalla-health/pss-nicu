@@ -69,7 +69,7 @@ rung 1: test deployment ──(walk-through passes)──→ rung 2: KCMH ──
 
 1. In `~/nicu-tools/pss-nicu`: diff against the test project's code (they differ only in Script
    Properties, which are not in the files), then `clasp push`, `clasp create-version "<what> (<PR>)"`
-   and `clasp update-deployment AKfycbxdIS1… -V <n>`, signed in as `peeraporn.po@chula.ac.th`.
+   and `clasp update-deployment AKfycbxdIS1… -V <n>`, signed in as the account that owns the project.
 2. Write in a comment on the PR: the date, the new version, and the rollback target (`@29` today).
 3. For 7 days: KCMH project ▸ Executions ▸ Status = Failed, read on day 3 and on day 7, compared with
    the week before; anything the KCMH site nurse reports; and how many assessments reached the new
@@ -114,7 +114,7 @@ site, and the rungs. The body holds the plan; each rung's result goes in a dated
 All free: an Apps Script project, its deployment and a Google Sheet cost nothing.
 
 1. **The test Sheet.** A new blank Google Sheet, "PSS-NICU TEST (synthetic only)", in
-   `peeraporn.po@chula.ac.th`'s Drive. Seven tabs, the ones SPR's `VERIFY_SHEETS()` checks:
+   the project owner's Drive. Seven tabs, the ones SPR's `VERIFY_SHEETS()` checks:
    `families`, `assessments`, `interventions`, `notes`, `carePlans`, `staff`, `hospitals`. Into row 1
    of each, copy the header row of the same tab in the KCMH Sheet: row 1 only, never a data row. In
    `hospitals`, add `TEST | โรงพยาบาลทดสอบ (synthetic)`.
